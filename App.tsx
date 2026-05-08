@@ -1,20 +1,31 @@
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { AppNavigator } from './navigation/AppNavigator';
+import * as Network from 'expo-network';
+import { useAppStore } from './store/useAppStore';
+import { Platform } from 'react-native';
 
 export default function App() {
+  const { setCurrentUser, currentUser } = useAppStore();
+
+  useEffect(() => {
+    async function fetchIp() {
+      if (Platform.OS !== 'web') {
+        try {
+          const ip = await Network.getIpAddressAsync();
+          setCurrentUser({ ...currentUser, ip });
+        } catch (e) {
+          console.warn('Could not get IP');
+        }
+      }
+    }
+    fetchIp();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <>
+      <StatusBar style="light" />
+      <AppNavigator />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
